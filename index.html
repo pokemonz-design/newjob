@@ -1,0 +1,532 @@
+
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта проблем нового CFO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff}
+.cfo-map{
+  --orange:#F5811F;
+  --pale:#FEF1E2;
+  --emerald:#17674F;
+  --red:#CA4037;
+  --gray:#BDBDBD;
+  --ink:#2A2F33;
+  --line:#F3D8BD;
+  max-width:757px;
+  margin:0 auto;
+  padding:14px;
+  color:var(--ink);
+  font:16px/1.45 Arial,Helvetica,sans-serif;
+}
+.cfo-map h2{
+  font-size:23px;
+  line-height:1.25;
+  margin:0 0 8px;
+}
+.cfo-map .intro{
+  color:#666;
+  font-size:15px;
+  margin:0 0 16px;
+}
+.cfo-map .tiles{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-bottom:16px;
+}
+.cfo-map button{
+  font-family:inherit;
+  cursor:pointer;
+}
+.cfo-map .tile{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:70px;
+  padding:12px 16px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  background:var(--pale);
+  color:var(--ink);
+  text-align:left;
+  font-size:16px;
+  font-weight:600;
+  line-height:1.3;
+}
+.cfo-map .tile.active{
+  background:var(--orange);
+  border-color:var(--orange);
+  color:#fff;
+}
+.cfo-map .dot{
+  width:12px;
+  height:12px;
+  flex:0 0 12px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.8);
+}
+.cfo-map .panel{
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:20px;
+}
+.cfo-map .panel h3{
+  font-size:19px;
+  color:#B95B0B;
+  margin:0 0 12px;
+}
+.cfo-map .question{
+  margin:0 0 18px;
+  min-height:72px;
+}
+.cfo-map .options{
+  display:grid;
+  gap:12px;
+}
+.cfo-map .option{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  cursor:pointer;
+}
+.cfo-map input[type=radio]{
+  width:18px;
+  height:18px;
+  margin:0;
+  flex-shrink:0;
+  accent-color:var(--orange);
+  cursor:pointer;
+}
+.cfo-map .navigation{
+  display:flex;
+  justify-content:space-between;
+  margin-top:22px;
+}
+.cfo-map .nav-btn{
+  border:1px solid #D6D6D6;
+  background:#fff;
+  border-radius:6px;
+  padding:8px 17px;
+  font-size:14px;
+  color:var(--ink);
+}
+.cfo-map .nav-btn:hover{
+  background:var(--pale);
+  border-color:var(--orange);
+}
+.cfo-map .nav-btn:disabled{
+  opacity:.35;
+  cursor:default;
+}
+.cfo-map .results{
+  margin-top:22px;
+  padding-top:18px;
+  border-top:1px solid #E5E5E5;
+}
+.cfo-map .results h3{
+  font-size:20px;
+  margin:0 0 14px;
+}
+.cfo-map .bar{
+  display:flex;
+  gap:2px;
+  height:14px;
+  overflow:hidden;
+  border-radius:4px;
+  margin-bottom:16px;
+}
+.cfo-map .segment{
+  transition:width .2s ease;
+}
+.cfo-map .stat{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:10px 0;
+}
+.cfo-map .stat strong{
+  margin-left:auto;
+  font-size:20px;
+}
+.cfo-map .group{
+  padding:14px 16px;
+  border-radius:7px;
+  margin-top:12px;
+}
+.cfo-map .group h4{
+  margin:0 0 8px;
+  font-size:16px;
+}
+.cfo-map .group ul{
+  padding-left:20px;
+  margin:0;
+}
+.cfo-map .group li{
+  margin:4px 0;
+}
+.cfo-map .group-urgent{
+  background:#FAE8E4;
+}
+.cfo-map .group-urgent h4{
+  color:var(--red);
+}
+.cfo-map .group-fix{
+  background:var(--pale);
+}
+.cfo-map .group-fix h4{
+  color:#A8540B;
+}
+.cfo-map .group-ok{
+  background:#E4F0E7;
+}
+.cfo-map .group-ok h4{
+  color:var(--emerald);
+}
+.cfo-map .actions{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-top:20px;
+}
+.cfo-map .print-btn{
+  background:var(--emerald);
+  color:#fff;
+  border:0;
+  border-radius:6px;
+  padding:11px 20px;
+  font-size:15px;
+  font-weight:600;
+}
+.cfo-map .reset-btn{
+  border:0;
+  background:transparent;
+  color:#777;
+  font-size:14px;
+  text-decoration:underline;
+}
+.cfo-map button:focus-visible,
+.cfo-map input:focus-visible{
+  outline:2px solid var(--emerald);
+  outline-offset:3px;
+}
+@media(max-width:480px){
+  .cfo-map{padding:10px}
+  .cfo-map .tile{
+    font-size:13px;
+    padding:10px;
+    gap:7px;
+    min-height:74px;
+  }
+  .cfo-map .panel{padding:15px}
+  .cfo-map .question{min-height:0}
+}
+</style>
+</head>
+<body>
+
+<section class="cfo-map" id="cfoMap">
+  <h2>Карта проблем нового CFO</h2>
+  <p class="intro">
+    Выберите зону проверки и оцените ситуацию
+  </p>
+
+  <div class="tiles" id="cfoTiles"></div>
+
+  <div class="panel">
+    <h3 id="cfoZoneTitle"></h3>
+    <p class="question" id="cfoQuestion"></p>
+    <div class="options" id="cfoOptions"></div>
+
+    <div class="navigation">
+      <button type="button" class="nav-btn" id="cfoPrev">
+        &#8592; Назад
+      </button>
+      <button type="button" class="nav-btn" id="cfoNext">
+        Далее &#8594;
+      </button>
+    </div>
+  </div>
+
+  <div class="results">
+    <h3>Результаты диагностики</h3>
+    <div class="bar" id="cfoBar"></div>
+    <div id="cfoStats"></div>
+    <div id="cfoGroups"></div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="reset-btn" id="cfoReset">
+      Сбросить оценки
+    </button>
+    <button type="button" class="print-btn" id="cfoPrint">
+      Сохранить в PDF
+    </button>
+  </div>
+</section>
+
+<script>
+(function(){
+  const root=document.getElementById('cfoMap');
+  const get=id=>root.querySelector('#'+id);
+
+  const zones=[
+    {
+      title:'Задачи и полномочия',
+      question:'Соответствуют ли фактическая зона ответственности и структура подчинения договоренностям на собеседовании'
+    },
+    {
+      title:'Команда',
+      question:'Достаточно ли сотрудников и позволяет ли их квалификация выполнять текущие и новые задачи'
+    },
+    {
+      title:'Бухгалтерский учет',
+      question:'За какой период закрыт учет, есть ли накопленные ошибки, несданная отчетность и нерешенные налоговые проблемы'
+    },
+    {
+      title:'Управленческая отчетность',
+      question:'Насколько достоверны данные, которыми руководство пользуется при принятии решений'
+    },
+    {
+      title:'Автоматизация',
+      question:'Работает ли заявленный функционал учетных систем, настроен ли обмен между базами, какие операции выполняют вручную'
+    },
+    {
+      title:'Долговая нагрузка и ликвидность',
+      question:'Когда предстоит погашать кредиты, за счет каких источников и хватит ли при этом средств на текущую деятельность'
+    },
+    {
+      title:'Взаимодействие с подразделениями',
+      question:'На каком этапе финансистов привлекают к принятию решений, соблюдают ли коллеги финансовые регламенты и договоренности'
+    },
+    {
+      title:'Поддержка руководства',
+      question:'Готовы ли собственник и гендиректор предоставить ресурсы для устранения выявленных проблем, поддержать изменения и пересмотреть первоначальные задачи'
+    }
+  ];
+
+  const statuses=[
+    {id:'ok',label:'В порядке',color:'#17674F'},
+    {id:'fix',label:'Требует внимания',color:'#F5811F'},
+    {id:'urgent',label:'Требует срочного вмешательства',color:'#CA4037'},
+    {id:'unknown',label:'Пока не проверено',color:'#BDBDBD'}
+  ];
+
+  const groups=[
+    {id:'urgent',title:'Первоочередные задачи'},
+    {id:'fix',title:'Зоны, которые требуют внимания'},
+    {id:'ok',title:'Благополучные зоны'}
+  ];
+
+  let active=0;
+  let ratings=zones.map(()=> 'unknown');
+
+  function statusOf(id){
+    return statuses.find(s=>s.id===id);
+  }
+
+  function renderTiles(){
+    get('cfoTiles').innerHTML=zones.map((z,i)=>`
+      <button type="button"
+        class="tile ${i===active?'active':''}"
+        data-index="${i}"
+        aria-pressed="${i===active}">
+        <span class="dot"
+          style="background:${statusOf(ratings[i]).color}">
+        </span>
+        <span>${z.title}</span>
+      </button>
+    `).join('');
+
+    get('cfoTiles').querySelectorAll('button').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        active=Number(btn.dataset.index);
+        render();
+      });
+    });
+  }
+
+  function renderPanel(){
+    get('cfoZoneTitle').textContent=zones[active].title;
+    get('cfoQuestion').textContent=zones[active].question+'.';
+
+    get('cfoOptions').innerHTML=statuses.map(s=>`
+      <label class="option">
+        <input type="radio"
+          name="cfoRating"
+          value="${s.id}"
+          ${ratings[active]===s.id?'checked':''}>
+        <span>${s.label}</span>
+      </label>
+    `).join('');
+
+    get('cfoOptions').querySelectorAll('input').forEach(input=>{
+      input.addEventListener('change',()=>{
+        ratings[active]=input.value;
+        renderTiles();
+        renderResults();
+      });
+    });
+
+    get('cfoPrev').disabled=active===0;
+    get('cfoNext').disabled=active===zones.length-1;
+  }
+
+  function renderResults(){
+    const counts=statuses.map(s=>({
+      ...s,
+      count:ratings.filter(r=>r===s.id).length
+    }));
+
+    get('cfoBar').innerHTML=counts
+      .filter(s=>s.count>0)
+      .map(s=>`
+        <div class="segment"
+          style="flex:${s.count};background:${s.color}"
+          title="${s.label}: ${s.count}">
+        </div>
+      `).join('');
+
+    get('cfoStats').innerHTML=counts.map(s=>`
+      <div class="stat">
+        <span class="dot" style="background:${s.color}"></span>
+        <span>${s.label}</span>
+        <strong style="color:${s.id==='unknown'?'#777':s.color}">
+          ${s.count}
+        </strong>
+      </div>
+    `).join('');
+
+    get('cfoGroups').innerHTML=groups.map(g=>{
+      const selected=zones.filter((z,i)=>ratings[i]===g.id);
+      if(!selected.length)return '';
+      return `
+        <div class="group group-${g.id}">
+          <h4>${g.title}</h4>
+          <ul>${selected.map(z=>`<li>${z.title}</li>`).join('')}</ul>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function render(){
+    renderTiles();
+    renderPanel();
+    renderResults();
+  }
+
+  get('cfoPrev').addEventListener('click',()=>{
+    if(active>0){active--;render();}
+  });
+
+  get('cfoNext').addEventListener('click',()=>{
+    if(active<zones.length-1){active++;render();}
+  });
+
+  get('cfoReset').addEventListener('click',()=>{
+    if(!confirm('Сбросить все выставленные оценки?'))return;
+    ratings=zones.map(()=> 'unknown');
+    active=0;
+    render();
+  });
+
+  get('cfoPrint').addEventListener('click',()=>{
+    const win=window.open('','_blank','width=850,height=900');
+    if(!win){
+      alert('Разрешите открытие всплывающих окон для сохранения PDF.');
+      return;
+    }
+
+    const rows=zones.map((z,i)=>{
+      const s=statusOf(ratings[i]);
+      return `
+        <tr>
+          <td><b>${z.title}</b><br>${z.question}.</td>
+          <td style="color:${s.id==='unknown'?'#777':s.color}">
+            <b>${s.label}</b>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    win.document.write(`
+      <!doctype html>
+      <html lang="ru">
+      <head>
+      <meta charset="utf-8">
+      <title>Карта проблем нового CFO</title>
+      <style>
+        @page{size:A4;margin:14mm}
+        *{box-sizing:border-box}
+        body{
+          font:11pt/1.4 Arial,sans-serif;
+          color:#2A2F33;
+          margin:0;
+          print-color-adjust:exact;
+          -webkit-print-color-adjust:exact;
+        }
+        h1{font-size:20pt;margin:0 0 12px}
+        h2{font-size:15pt;margin:18px 0 8px}
+        table{width:100%;border-collapse:collapse}
+        th,td{
+          border:1px solid #DDD;
+          padding:9px;
+          text-align:left;
+          vertical-align:top;
+        }
+        th{background:#FEF1E2}
+        td:last-child{width:30%}
+        tr{break-inside:avoid}
+        .summary{
+          display:flex;
+          flex-wrap:wrap;
+          gap:8px 18px;
+          margin:12px 0 18px;
+        }
+        .summary div{font-size:10pt}
+      </style>
+      </head>
+      <body>
+        <h1>Карта проблем нового CFO</h1>
+        <div class="summary">
+          ${statuses.map(s=>`
+            <div style="color:${s.id==='unknown'?'#777':s.color}">
+              ${s.label}:
+              <b>${ratings.filter(r=>r===s.id).length}</b>
+            </div>
+          `).join('')}
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Зона проверки</th>
+              <th>Результат</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        ${groups.map(g=>{
+          const selected=zones.filter((z,i)=>ratings[i]===g.id);
+          return selected.length?`
+            <h2>${g.title}</h2>
+            <ul>${selected.map(z=>`<li>${z.title}</li>`).join('')}</ul>
+          `:'';
+        }).join('')}
+      </body>
+      </html>
+    `);
+
+    win.document.close();
+    win.focus();
+    win.print();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
