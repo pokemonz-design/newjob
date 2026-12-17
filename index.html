@@ -252,6 +252,54 @@ gap:8px;
   margin-top:12px;
   padding-top:12px;
 }
+  .cfo-map #cfoStats{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:4px 20px;
+}
+.cfo-map .stat{
+  margin:0;
+  gap:8px;
+  line-height:1.25;
+}
+.cfo-map .results h3{
+  margin:0 0 8px;
+}
+.cfo-map .bar{
+  height:10px;
+  margin-bottom:10px;
+}
+.cfo-map .group{
+  padding:8px 12px;
+  margin-top:6px;
+  border-radius:12px;
+}
+.cfo-map .group h4{
+  margin:0 0 4px;
+}
+.cfo-map .group li{
+  display:inline;
+  margin:0;
+}
+.cfo-map .group ul{
+  padding:0;
+  list-style:none;
+}
+.cfo-map .group li:not(:last-child)::after{
+  content:", ";
+}
+.cfo-map .actions{
+  margin-top:12px;
+}
+.cfo-map .print-btn{
+  padding:8px 16px;
+  border-radius:12px;
+}
+@media(max-width:480px){
+  .cfo-map #cfoStats{
+    grid-template-columns:1fr;
+  }
+}
 </style>
 </head>
 <body>
